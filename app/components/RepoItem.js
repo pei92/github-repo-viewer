@@ -43,10 +43,10 @@ export default function RepoItem({ repo }) {
         // 如果返回的条目数小于请求的条目数，说明没有更多了
         setHasMore(data.length === releasesPerPage); 
       } else {
-        setReleases([]);
+
         setHasMore(false);
         if (pageNum === 1) {
-          setError('未找到 Releases。');
+          setError('该仓库暂无发布版本。');
         }
       }
     } catch (err) {
@@ -62,7 +62,7 @@ export default function RepoItem({ repo }) {
     setIsOpen(newIsOpen);
     
     // 如果是第一次展开，则获取数据
-    if (newIsOpen && releases.length === 0) {
+    if (newIsOpen && !loading && releases.length === 0) {
       fetchReleases(1);
     }
   };
@@ -93,7 +93,7 @@ export default function RepoItem({ repo }) {
         {/* 仅在展开时渲染内容 */}
         {isOpen && (
           <div className="repo-details">
-            {loading && <p className="loading">正在加载 Releases...</p>}
+            {loading && <p className="loading">正在加载发布版本…</p>}
             {error && <p className="error">{error}</p>}
             
             {!loading && releases.length > 0 && (
@@ -102,9 +102,9 @@ export default function RepoItem({ repo }) {
                   {releases.map((release) => (
                     <li key={release.id} className="release-item">
                       <h4>{release.name || release.tag_name}</h4>
-                      <p>{release.body?.substring(0, 150) || 'No description'}...</p>
+                      {release.body && <p>{release.body.slice(0, 150)}{release.body.length > 150 && '…'}</p>}
                       
-                      <strong>下载资源:</strong>
+                      <strong>下载资源</strong>
                       {release.assets.length > 0 ? (
                         release.assets.map((asset) => (
                           // 需求: a 标签点击下载
@@ -118,7 +118,7 @@ export default function RepoItem({ repo }) {
                           </a>
                         ))
                       ) : (
-                        <p>此 Release 没有可下载的资源。</p>
+                        <p>此版本没有可下载的资源。</p>
                       )}
                     </li>
                   ))}
